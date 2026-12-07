@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Docker Official Image, includes PHP and Composer.
+    container: composer:2
+    steps:
+      - uses: actions/checkout@v7
+      - run: php -v
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist
+      - run: php console app:setup
+      - run: ./vendor/bin/phpunit
