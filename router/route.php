@@ -4,12 +4,13 @@ $router = FastRoute\simpleDispatcher(function (FastRoute\RouteCollector $r) {
     /* Password Grant */
     $r->addRoute('POST', '/password', ['App\Controllers\PasswordController', 'authorize']);
 
-    /* Authorization Grant */
-    $r->addRoute('GET', '/auth-code', ['App\Controllers\AuthCodeController', 'authorize']);
+    /*
+     * Authorization Grant
+     *
+     * GET /auth-code and GET /implicit are deliberately not routed. They issue codes/tokens on behalf of a user, so
+     * they must only be exposed behind a login and consent step. See the README.
+     */
     $r->addRoute('POST', '/auth-code', ['App\Controllers\AuthCodeController', 'provideToken']);
-
-    /* Implicit Grant */
-    $r->addRoute('GET', '/implicit', ['App\Controllers\ImplicitController', 'authorize']);
 
     /* Client  Grant */
     $r->addRoute('POST', '/client', ['App\Controllers\ClientController', 'authorize']);

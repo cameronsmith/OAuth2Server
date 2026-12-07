@@ -23,13 +23,14 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
      * Persist authorization code.
      *
      * @param AuthCodeEntityInterface $authCodeEntity
-     * @return bool
      */
-    public function persistNewAuthCode(AuthCodeEntityInterface $authCodeEntity)
+    public function persistNewAuthCode(AuthCodeEntityInterface $authCodeEntity): void
     {
         $tokenId = $authCodeEntity->getIdentifier();
         $refreshExpireTime = $authCodeEntity->getExpiryDateTime()->format('Y-m-d H:i:s');
-        $scope = $authCodeEntity->getScopes()[0]->getIdentifier();
+        $scopes = $authCodeEntity->getScopes();
+        // The default scope is only added when the code is exchanged for a token.
+        $scope = empty($scopes) ? '' : $scopes[0]->getIdentifier();
         $createdAt = Carbon::now()->toDateTimeString();
 
         $sql = 'INSERT INTO auth_tokens (token_id, scope, expires, created) VALUES(:token_id, :scope, :expires, :created)';
@@ -39,7 +40,7 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
         $statement->bindParam('expires', $refreshExpireTime);
         $statement->bindParam('created', $createdAt);
 
-        return $statement->execute();
+        $statement->execute();
     }
 
     /**
@@ -47,7 +48,7 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
      *
      * @param string $codeId
      */
-    public function revokeAuthCode($codeId)
+    public function revokeAuthCode($codeId): void
     {
         $sql = 'UPDATE auth_tokens SET revoked=1 WHERE token_id=:token_id';
         $statement = $this->repoConnection->prepare($sql);
@@ -61,7 +62,7 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
      * @param string $codeId
      * @return bool
      */
-    public function isAuthCodeRevoked($codeId)
+    public function isAuthCodeRevoked($codeId): bool
     {
         $sql = 'SELECT id, expires FROM auth_tokens WHERE token_id=:token_id AND revoked=:revoked LIMIT 1';
         $statement = $this->repoConnection->prepare($sql);
@@ -87,7 +88,7 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
     /**
      * {@inheritdoc}
      */
-    public function getNewAuthCode()
+    public function getNewAuthCode(): AuthCodeEntity
     {
         return new AuthCodeEntity();
     }

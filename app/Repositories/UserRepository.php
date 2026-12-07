@@ -25,15 +25,15 @@ class UserRepository implements UserRepositoryInterface
      * @param string $password
      * @param string $grantType
      * @param ClientEntityInterface $clientEntity
-     * @return UserEntity|bool
+     * @return UserEntity|null
      */
     public function getUserEntityByUserCredentials(
         $username,
         $password,
         $grantType,
         ClientEntityInterface $clientEntity
-    ) {
-        $sql = 'SELECT username, password FROM users WHERE username=:username';
+    ): ?UserEntity {
+        $sql = 'SELECT id, username, password FROM users WHERE username=:username';
         $stmt = $this->repoConnection->prepare($sql);
         $stmt->execute([
             'username' => $username,
@@ -41,14 +41,14 @@ class UserRepository implements UserRepositoryInterface
 
         $user = $stmt->fetch();
         if (!$user) {
-            return false;
+            return null;
         }
 
         if (!password_verify($password, $user['password'])) {
-            return false;
+            return null;
         }
 
-        return new UserEntity();
+        return new UserEntity((string) $user['id']);
     }
 
 }

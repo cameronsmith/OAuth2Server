@@ -24,9 +24,8 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      * Persist the refresh token in a database.
      *
      * @param RefreshTokenEntityInterface $refreshTokenEntityInterface
-     * @return bool
      */
-    public function persistNewRefreshToken(RefreshTokenEntityInterface $refreshTokenEntityInterface)
+    public function persistNewRefreshToken(RefreshTokenEntityInterface $refreshTokenEntityInterface): void
     {
         $refreshToken = $refreshTokenEntityInterface->getIdentifier();
         $refreshExpireTime = $refreshTokenEntityInterface->getExpiryDateTime()->format('Y-m-d H:i:s');
@@ -40,7 +39,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
         $statement->bindParam('expires', $refreshExpireTime);
         $statement->bindParam('created', $createdAt);
 
-        return $statement->execute();
+        $statement->execute();
     }
 
     /**
@@ -48,7 +47,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      *
      * @param string $tokenId
      */
-    public function revokeRefreshToken($tokenId)
+    public function revokeRefreshToken($tokenId): void
     {
         $sql = 'UPDATE refresh_tokens SET revoked=1 WHERE refresh_token=:token_id';
         $statement = $this->repoConnection->prepare($sql);
@@ -62,7 +61,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      * @param string $tokenId
      * @return bool
      */
-    public function isRefreshTokenRevoked($tokenId)
+    public function isRefreshTokenRevoked($tokenId): bool
     {
         $sql = 'SELECT id, expires FROM refresh_tokens WHERE refresh_token=:token_id AND revoked=:revoked LIMIT 1';
         $statement = $this->repoConnection->prepare($sql);
@@ -90,7 +89,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      *
      * @return RefreshTokenEntity
      */
-    public function getNewRefreshToken()
+    public function getNewRefreshToken(): RefreshTokenEntity
     {
         return new RefreshTokenEntity();
     }

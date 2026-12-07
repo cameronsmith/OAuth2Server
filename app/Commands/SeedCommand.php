@@ -24,13 +24,13 @@ class SeedCommand extends Command
      *
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return bool
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (getenv('APP_ENV') !== 'development') {
             $output->writeln('<error>Seeders can ONLY be ran during development</error>');
-            return false;
+            return self::FAILURE;
         }
 
         $output->write('Seeding data: ');
@@ -46,6 +46,6 @@ class SeedCommand extends Command
 
         $output->writeln('<info>OK</info>');
 
-        return true;
+        return self::SUCCESS;
     }
 }

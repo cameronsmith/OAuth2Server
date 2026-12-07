@@ -34,14 +34,14 @@ class SetupServerCommand extends Command
      *
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return bool
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!$this->loadEnvFile()) {
             $output->writeln('<error>You must have a .env file in order to setup the server.</error>');
             $output->writeln('Please read the README.md file first.');
-            return false;
+            return self::FAILURE;
         }
 
         $reinstall = $input->getArgument('reinstall');
@@ -54,7 +54,7 @@ class SetupServerCommand extends Command
             $output->writeln('<error>An existing installation already exists!</error>');
             $output->writeln('<info>Run the command again with reinstall. If you wish to reinstall the app.</info>');
 
-            return false;
+            return self::FAILURE;
         }
 
         $output->write('Generate private key: ');
@@ -80,7 +80,7 @@ class SetupServerCommand extends Command
         $output->writeln('');
         $output->writeln('<info>Installation complete. Do not forget to run app:seed if you are in development.</info>');
 
-        return true;
+        return self::SUCCESS;
     }
 
     /**
@@ -91,7 +91,7 @@ class SetupServerCommand extends Command
     protected function loadEnvFile()
     {
         try {
-            (new Dotenv(__DIR__ . '/../../'))->load();
+            Dotenv::createUnsafeImmutable(__DIR__ . '/../../')->load();
         } catch (Exception $exception) {
             return false;
         }

@@ -29,15 +29,15 @@ class ServeCommand extends Command
      *
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return bool
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $port = $input->getOption('port');
 
         $output->writeln('<info>Started new server on port: ' . $port . '.</info>');
         $output->writeln('Press ctrl+c to cancel');
         shell_exec('php -S localhost:' . $port . ' ./public/index.php');
-        return true;
+        return self::SUCCESS;
     }
 }

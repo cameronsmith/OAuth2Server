@@ -24,9 +24,8 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      * Persist access tokens.
      *
      * @param AccessTokenEntityInterface $accessTokenEntity
-     * @return bool
      */
-    public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity)
+    public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
         $tokenId = $accessTokenEntity->getIdentifier();
         $clientId = $accessTokenEntity->getClient()->getIdentifier();
@@ -46,7 +45,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
         $statement->bindParam('expires', $refreshExpireTime);
         $statement->bindParam('created', $createdAt);
 
-        return $statement->execute();
+        $statement->execute();
     }
 
     /**
@@ -54,7 +53,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @param string $tokenId
      */
-    public function revokeAccessToken($tokenId)
+    public function revokeAccessToken($tokenId): void
     {
         $sql = 'UPDATE access_tokens SET revoked=1 WHERE token_id=:token_id';
         $statement = $this->repoConnection->prepare($sql);
@@ -68,7 +67,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      * @param string $tokenId
      * @return bool
      */
-    public function isAccessTokenRevoked($tokenId)
+    public function isAccessTokenRevoked($tokenId): bool
     {
         $sql = 'SELECT id, expires FROM access_tokens WHERE token_id=:token_id AND revoked=:revoked LIMIT 1';
         $statement = $this->repoConnection->prepare($sql);
@@ -99,14 +98,16 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      * @param null $userIdentifier
      * @return AccessTokenEntity
      */
-    public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null)
+    public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntity
     {
         $accessToken = new AccessTokenEntity();
         $accessToken->setClient($clientEntity);
         foreach ($scopes as $scope) {
             $accessToken->addScope($scope);
         }
-        $accessToken->setUserIdentifier($userIdentifier);
+        if ($userIdentifier !== null) {
+            $accessToken->setUserIdentifier($userIdentifier);
+        }
         return $accessToken;
     }
 }

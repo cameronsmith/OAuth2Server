@@ -3,6 +3,7 @@
 use Tests\BaseTest;
 use App\Factories\ClientFactory;
 use App\Factories\ScopeFactory;
+use App\Controllers\ImplicitController;
 
 class ImplicitControllerTest extends BaseTest
 {
@@ -10,7 +11,7 @@ class ImplicitControllerTest extends BaseTest
 
     protected $implicitCodeGet;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -30,7 +31,7 @@ class ImplicitControllerTest extends BaseTest
 
     public function testAUserCanGetARequestAuthenticationCode()
     {
-        $response = $this->get(self::IMPLICIT_ENDPOINT, $this->implicitCodeGet);
+        $response = $this->authorizeAs(ImplicitController::class, $this->implicitCodeGet);
         $positionOfCodeVariable = stripos($response, 'access_token=');
         $this->assertTrue($positionOfCodeVariable !== false);
     }
@@ -40,8 +41,29 @@ class ImplicitControllerTest extends BaseTest
         $get = $this->implicitCodeGet;
         $get['client_id'] = '9';
 
-        $response = $this->get(self::IMPLICIT_ENDPOINT, $get);
+        $response = $this->authorizeAs(ImplicitController::class, $get);
         $this->assertTrue(strtoupper($response['error']) === 'UNAUTHORIZED');;
         $this->assertArrayNotHasKey('access_token', $response);
+    }
+
+    public function testTheAuthorizeEndpointIsNotPubliclyAvailable()
+    {
+        $this->assertEmpty($this->get(self::IMPLICIT_ENDPOINT, $this->implicitCodeGet));
+        $this->assertEquals(0, $this->repoConnection->query('SELECT COUNT(*) FROM access_tokens')->fetchColumn());
+    }
+
+    public function testNothingIsIssuedWhenTheUserDeniesConsent()
+    {
+        $response = $this->authorizeAs(ImplicitController::class, $this->implicitCodeGet, 1, false);
+
+        $this->assertTrue(strtoupper($response['error']) === 'UNAUTHORIZED');
+        $this->assertEquals(0, $this->repoConnection->query('SELECT COUNT(*) FROM access_tokens')->fetchColumn());
+    }
+
+    public function testTheTokenBelongsToTheUserWhoApprovedTheRequest()
+    {
+        $this->authorizeAs(ImplicitController::class, $this->implicitCodeGet, 2);
+
+        $this->assertEquals(2, $this->repoConnection->query('SELECT user_id FROM access_tokens')->fetchColumn());
     }
 }

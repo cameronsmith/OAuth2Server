@@ -111,8 +111,9 @@ server does not participate in the interaction.
 The user logs into the provider and is presented with the consent dialog. Once confirmed the user is redirected with the 
 access token.
 
-**Note:** The authentication/consent dialog is not provided within this package. You'll have to create one and protect 
-the implicit grant route to only authenticated users.
+**Note:** This grant has no public route, because the authentication/consent dialog is not provided within this package. 
+To use it, build the dialog first, then call `ImplicitController::authorize($user, $approved)` with the logged in user 
+and their consent decision.
 
 ### Auth Code Grant
 
@@ -125,8 +126,9 @@ localhost:8080/auth-code?response_type=code&client_id=1&redirect_uri=/&scope=ema
 
 The user will then be asked to login to the authorization server and approve the client.
 
-**Note:** The authentication/consent dialog is not provided within this package. You'll have to create one and protect 
-the redirect route to only authenticated users.
+**Note:** `GET /auth-code` has no public route, because the authentication/consent dialog is not provided within this 
+package. To use it, build the dialog first, then call `AuthCodeController::authorize($user, $approved)` with the logged 
+in user and their consent decision.
 
 #### Step 2.
 If approved the user will be redirected from the authorization server to the client with the `code`.

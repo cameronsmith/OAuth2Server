@@ -3,7 +3,7 @@
 class Providers
 {
     const APP = [
-        'Psr\Http\Message\ServerRequestInterface' => 'Slim\Http\Request',
-        'Psr\Http\Message\ResponseInterface' => 'Slim\Http\Response',
+        'Psr\Http\Message\ServerRequestInterface' => 'Slim\Psr7\Request',
+        'Psr\Http\Message\ResponseInterface' => 'Slim\Psr7\Response',
     ];
 }

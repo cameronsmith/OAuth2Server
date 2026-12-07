@@ -11,7 +11,7 @@ class PasswordControllerTest extends BaseTest
 
     protected $validPost = [];
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -42,6 +42,20 @@ class PasswordControllerTest extends BaseTest
         $this->assertTrue($response['token_type'] === 'Bearer');
         $this->assertTrue(!empty($response['access_token']));
         $this->assertTrue(!empty($response['refresh_token']));
+    }
+
+    public function testTheTokenBelongsToTheUserWhoAuthenticated()
+    {
+        $this->factory(UserFactory::class, ['username' => 'user2']);
+
+        $post = $this->validPost;
+        $post['username'] = 'user2';
+        $this->post(self::AUTH_ENDPOINT, $post);
+
+        $userId = $this->repoConnection->query("SELECT id FROM users WHERE username='user2'")->fetchColumn();
+
+        $this->assertNotEquals(1, $userId);
+        $this->assertEquals($userId, $this->repoConnection->query('SELECT user_id FROM access_tokens')->fetchColumn());
     }
 
     public function testAUserWithTheWrongPasswordCannotAuthenticate()

@@ -15,7 +15,7 @@ class ClientControllerTest extends BaseTest
         'scope' => 'general',
     ];
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -55,5 +55,22 @@ class ClientControllerTest extends BaseTest
 
         $this->assertTrue(strtoupper($response['error']) === 'UNAUTHORIZED');;
         $this->assertArrayNotHasKey('access_token', $response);
+    }
+
+    public function testAClientsTokenCannotBeMistakenForAUsersToken()
+    {
+        $response = $this->post(self::CLIENT_ENDPOINT, $this->validPost);
+        $claims = json_decode(base64_decode(strtr(explode('.', $response['access_token'])[1], '-_', '+/')), true);
+
+        $this->assertSame('client:1', $claims['sub']);
+    }
+
+    public function testAPublicClientCannotUseClientCredentials()
+    {
+        $this->factory(ClientFactory::class, ['is_confidential' => 0]);
+
+        $response = $this->post(self::CLIENT_ENDPOINT, ['client_id' => 2] + $this->validPost);
+
+        $this->assertTrue(strtoupper($response['error']) === 'UNAUTHORIZED');
     }
 }

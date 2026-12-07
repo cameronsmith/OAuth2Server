@@ -17,19 +17,23 @@ class AuthCodeController extends ApiController
     /**
      * Authorize an auth code.
      *
+     * The caller must have authenticated the user and asked for their consent.
+     *
+     * @param UserEntity $user
+     * @param bool $approved
      * @return \Psr\Http\Message\ResponseInterface|string
      * @throws AuthCodeException
      */
-    public function authorize()
+    public function authorize(UserEntity $user, $approved)
     {
         $authorizationServer = $this->getAuthorizationGrantServer();
 
         try {
             $authRequest = $authorizationServer->validateAuthorizationRequest($this->request);
 
-            $authRequest->setUser(new UserEntity());
+            $authRequest->setUser($user);
 
-            $authRequest->setAuthorizationApproved(true);
+            $authRequest->setAuthorizationApproved($approved);
 
             return $authorizationServer->completeAuthorizationRequest($authRequest, $this->response);
         } catch (OAuthServerException $exception) {
