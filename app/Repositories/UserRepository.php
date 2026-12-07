@@ -33,7 +33,7 @@ class UserRepository implements UserRepositoryInterface
         $grantType,
         ClientEntityInterface $clientEntity
     ) {
-        $sql = 'SELECT username, password FROM users WHERE username=:username';
+        $sql = 'SELECT id, username, password FROM users WHERE username=:username';
         $stmt = $this->repoConnection->prepare($sql);
         $stmt->execute([
             'username' => $username,
@@ -48,7 +48,7 @@ class UserRepository implements UserRepositoryInterface
             return false;
         }
 
-        return new UserEntity();
+        return new UserEntity((int) $user['id']);
     }
 
 }

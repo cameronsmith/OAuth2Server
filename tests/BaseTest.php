@@ -6,6 +6,8 @@ use Slim\Http\Request;
 use Tests\Stubs\PhpStream;
 use App\Repositories\RepositoryConnection;
 use App\Helpers\Path;
+use App\Entities\UserEntity;
+use Slim\Http\Response;
 
 abstract class BaseTest extends TestCase
 {
@@ -55,6 +57,30 @@ abstract class BaseTest extends TestCase
         $uri .= $request;
         $this->createRequest(self::GET, [], $uri, $headers);
         $response = $this->app->run();
+        $jsonResponse = json_decode($response, true);
+
+        return (json_last_error() == JSON_ERROR_NONE ? $jsonResponse : $response);
+    }
+
+    /**
+     * Call a controller's authorize method as a logged in user.
+     *
+     * These methods have no public route as they require a login and consent step.
+     *
+     * @param $controller
+     * @param array $query
+     * @param int $userId
+     * @param bool $approved
+     * @return mixed
+     */
+    protected function authorizeAs($controller, array $query, $userId = 1, $approved = true) {
+        $request = Request::createFromGlobals([
+            'REQUEST_METHOD' => self::GET,
+            'REQUEST_URI' => '/' . $this->arrayToUrlRequest($query),
+        ]);
+
+        $response = (string) (new $controller($request, new Response(), $this->repoConnection))
+            ->authorize(new UserEntity($userId), $approved);
         $jsonResponse = json_decode($response, true);
 
         return (json_last_error() == JSON_ERROR_NONE ? $jsonResponse : $response);

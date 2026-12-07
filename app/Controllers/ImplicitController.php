@@ -9,12 +9,16 @@ use App\Exceptions\ImplicitException;
 class ImplicitController extends ApiController
 {
     /**
-     * Authorize a user + client with a password grant .
+     * Authorize a user + client with an implicit grant.
      *
+     * The caller must have authenticated the user and asked for their consent.
+     *
+     * @param UserEntity $user
+     * @param bool $approved
      * @return \Psr\Http\Message\ResponseInterface|string
      * @throws ImplicitException
      */
-    public function authorize() {
+    public function authorize(UserEntity $user, $approved) {
         $authorizationServer = $this->getAuthorizationServer();
 
         $authorizationServer->enableGrantType(
@@ -24,9 +28,9 @@ class ImplicitController extends ApiController
         try {
             $authRequest = $authorizationServer->validateAuthorizationRequest($this->request);
 
-            $authRequest->setUser(new UserEntity());
+            $authRequest->setUser($user);
 
-            $authRequest->setAuthorizationApproved(true);
+            $authRequest->setAuthorizationApproved($approved);
 
             return $authorizationServer->completeAuthorizationRequest($authRequest, $this->response);
         } catch (OAuthServerException $exception) {

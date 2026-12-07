@@ -50,26 +50,6 @@
 		{
 			"name": "localhost:8080/auth-code",
 			"request": {
-				"url": "localhost:8080/auth-code?response_type=code&client_id=1&redirect_uri=/&scope=email",
-				"method": "GET",
-				"header": [
-					{
-						"key": "Content-Type",
-						"value": "application/json",
-						"description": ""
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n\t\"grant_type\": \"password\",\n\t\"client_id\": 1,\n\t\"client_secret\": \"secret1!\",\n\t\"username\": \"user1\",\n\t\"password\": \"Password1!\"\n}"
-				},
-				"description": "Auth-Code Request Get. If approved will return a redirect."
-			},
-			"response": []
-		},
-		{
-			"name": "localhost:8080/auth-code",
-			"request": {
 				"url": "localhost:8080/auth-code",
 				"method": "POST",
 				"header": [
@@ -84,26 +64,6 @@
 					"raw": "{\n\t\"grant_type\": \"authorization_code\",\n\t\"client_id\": \"1\",\n\t\"client_secret\": \"secret1!\",\n\t\"redirect_uri\": \"/\",\n\t\"code\": \"def50200f23449d9387f9c59e92af8b5faec81adc66b6b372c804d0b5ca0092bc3ae58311ba441d35cfb63aad0224627f1366eb47cd8047cbbd7c7965726c8c1daa06a936edf1842f5617f7d71fc507e653dc5c3203868dcae300160c4f2358de80b6861391e2e0cf510a768c0cbc2dcdf5ac9b9c4ec5dddc927180ae8feaffde51b6c7a60d4d0e49695105c60a98a4994cf5a1a81bf0b5e39f46729e0851331e28b08c91152ebbbc51902997a3b8bdbd263a946361bd9fde6be5da63a71fea1ed8bafefdbe0eadcdca15819b345b9243246365dec648d6f6a9a824b6e1a812de9170481637b901925becd193b6caf50ae165f7559c07393986b94f5930b2485189f5f552cef1b0e061dc13fb71f40d46f4192c76b1ce77a0235582f7082346d7cffd5c5c18001436ab2ca6cc7ace0320e7555bed1ef60e01f5a6e3e34a06375c5cf075a358d3f39\"\n}"
 				},
 				"description": "Auth-Code Request"
-			},
-			"response": []
-		},
-		{
-			"name": "localhost:8080/implicit",
-			"request": {
-				"url": "localhost:8080/implicit?response_type=token&client_id=1&redirect_uri=/&scope=email",
-				"method": "GET",
-				"header": [
-					{
-						"key": "Content-Type",
-						"value": "application/json",
-						"description": ""
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n\t\"grant_type\": \"password\",\n\t\"client_id\": 1,\n\t\"client_secret\": \"secret1!\",\n\t\"username\": \"user1\",\n\t\"password\": \"Password1!\"\n}"
-				},
-				"description": "Implicit Request Endpoint."
 			},
 			"response": []
 		},

@@ -3,6 +3,7 @@
 use Tests\BaseTest;
 use App\Factories\ClientFactory;
 use App\Factories\ScopeFactory;
+use App\Controllers\AuthCodeController;
 
 class AuthCodeControllerTest extends BaseTest
 {
@@ -39,7 +40,7 @@ class AuthCodeControllerTest extends BaseTest
 
     public function testAUserCanGetARequestAuthenticationCode()
     {
-        $response = $this->get(self::AUTH_CODE_ENDPOINT, $this->authCodeGet);
+        $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet);
         $positionOfCodeVariable = stripos($response, 'code=');
         $this->assertTrue($positionOfCodeVariable !== false);
         $authorizationCode = trim(substr($response, ($positionOfCodeVariable + 5)));
@@ -59,7 +60,7 @@ class AuthCodeControllerTest extends BaseTest
         $get = $this->authCodeGet;
         $get['client_id'] = '9';
 
-        $response = $this->get(self::AUTH_CODE_ENDPOINT, $get);
+        $response = $this->authorizeAs(AuthCodeController::class, $get);
         $this->assertTrue(strtoupper($response['error']) === 'UNAUTHORIZED');;
         $this->assertArrayNotHasKey('access_token', $response);
     }
@@ -75,7 +76,7 @@ class AuthCodeControllerTest extends BaseTest
     }
 
     public function testAUserWithAnExpiredCodeCannotRequestAToken() {
-        $response = $this->get(self::AUTH_CODE_ENDPOINT, $this->authCodeGet);
+        $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet);
         $positionOfCodeVariable = stripos($response, 'code=');
         $this->assertTrue($positionOfCodeVariable !== false);
         $authorizationCode = trim(substr($response, ($positionOfCodeVariable + 5)));
@@ -97,7 +98,7 @@ class AuthCodeControllerTest extends BaseTest
     }
 
     public function testAUserWithARevokedCodeCannotRequestAToken() {
-        $response = $this->get(self::AUTH_CODE_ENDPOINT, $this->authCodeGet);
+        $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet);
         $positionOfCodeVariable = stripos($response, 'code=');
         $this->assertTrue($positionOfCodeVariable !== false);
         $authorizationCode = trim(substr($response, ($positionOfCodeVariable + 5)));
@@ -112,5 +113,30 @@ class AuthCodeControllerTest extends BaseTest
         $response = $this->post(self::AUTH_CODE_ENDPOINT, $post);
         $this->assertTrue(strtoupper($response['error']) === 'UNAUTHORIZED');;
         $this->assertArrayNotHasKey('access_token', $response);
+    }
+
+    public function testTheAuthorizeEndpointIsNotPubliclyAvailable()
+    {
+        $this->assertEmpty($this->get(self::AUTH_CODE_ENDPOINT, $this->authCodeGet));
+        $this->assertEquals(0, $this->repoConnection->query('SELECT COUNT(*) FROM auth_tokens')->fetchColumn());
+    }
+
+    public function testNothingIsIssuedWhenTheUserDeniesConsent()
+    {
+        $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet, 1, false);
+
+        $this->assertTrue(strtoupper($response['error']) === 'UNAUTHORIZED');
+        $this->assertEquals(0, $this->repoConnection->query('SELECT COUNT(*) FROM auth_tokens')->fetchColumn());
+    }
+
+    public function testTheTokenBelongsToTheUserWhoApprovedTheRequest()
+    {
+        $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet, 2);
+
+        $post = $this->authCodePost;
+        $post['code'] = trim(substr($response, (stripos($response, 'code=') + 5)));
+        $this->post(self::AUTH_CODE_ENDPOINT, $post);
+
+        $this->assertEquals(2, $this->repoConnection->query('SELECT user_id FROM access_tokens')->fetchColumn());
     }
 }
