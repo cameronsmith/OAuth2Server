@@ -17,4 +17,9 @@ class ClientEntity implements ClientEntityInterface
     {
         $this->redirectUri = $uri;
     }
+
+    public function setConfidential($isConfidential)
+    {
+        $this->isConfidential = (bool) $isConfidential;
+    }
 }

@@ -2,12 +2,12 @@
 
 use PHPUnit\Framework\TestCase;
 use Tests\CreateApplication;
-use Slim\Http\Request;
-use Tests\Stubs\PhpStream;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use App\Helpers\JsonBody;
 use App\Repositories\RepositoryConnection;
 use App\Helpers\Path;
 use App\Entities\UserEntity;
-use Slim\Http\Response;
+use Slim\Psr7\Response;
 
 abstract class BaseTest extends TestCase
 {
@@ -22,7 +22,7 @@ abstract class BaseTest extends TestCase
     /**
      * Setup test application.
      */
-    public function setUp() {
+    protected function setUp(): void {
         parent::setUp();
 
         $this->runMigrations();
@@ -40,7 +40,7 @@ abstract class BaseTest extends TestCase
      */
     public function post($uri, $body = [], $headers = []) {
         $this->createRequest(self::POST, $body, $uri, $headers);
-        return json_decode($this->app->run(), true);
+        return json_decode((string) $this->app->run(), true);
     }
 
     /**
@@ -56,7 +56,7 @@ abstract class BaseTest extends TestCase
         $request = $this->arrayToUrlRequest($body);
         $uri .= $request;
         $this->createRequest(self::GET, [], $uri, $headers);
-        $response = $this->app->run();
+        $response = (string) $this->app->run();
         $jsonResponse = json_decode($response, true);
 
         return (json_last_error() == JSON_ERROR_NONE ? $jsonResponse : $response);
@@ -71,19 +71,15 @@ abstract class BaseTest extends TestCase
      * @param array $query
      * @param int $userId
      * @param bool $approved
-     * @return mixed
+     * @return array|string The decoded error, or the url the user is redirected to.
      */
     protected function authorizeAs($controller, array $query, $userId = 1, $approved = true) {
-        $request = Request::createFromGlobals([
-            'REQUEST_METHOD' => self::GET,
-            'REQUEST_URI' => '/' . $this->arrayToUrlRequest($query),
-        ]);
+        $request = $this->makeRequest(self::GET, '/' . $this->arrayToUrlRequest($query));
 
-        $response = (string) (new $controller($request, new Response(), $this->repoConnection))
-            ->authorize(new UserEntity($userId), $approved);
-        $jsonResponse = json_decode($response, true);
+        $response = (new $controller($request, new Response(), $this->repoConnection))
+            ->authorize(new UserEntity((string) $userId), $approved);
 
-        return (json_last_error() == JSON_ERROR_NONE ? $jsonResponse : $response);
+        return is_string($response) ? json_decode($response, true) : $response->getHeaderLine('Location');
     }
 
     /**
@@ -113,41 +109,28 @@ abstract class BaseTest extends TestCase
      * @param array $headers
      */
     protected function createRequest($method, $body, $uri, $headers = []) {
-        $request = [
-            'REQUEST_METHOD' => $method,
-            'REQUEST_URI' => $uri,
-            'HTTP_CONTENT_TYPE' => (count($headers) > 0 ? $headers : 'application/json')
-        ];
-
-        $this->attachRequestToSingleton($request, $body);
+        $this->app->bindSingleton($this->makeRequest($method, $uri, $body, $headers));
     }
 
     /**
-     * Attach a request to the app singleton method.
+     * Make a JSON request.
      *
-     * @param $request
-     * @param $body
+     * @param $method
+     * @param $uri
+     * @param array $body
+     * @param array $headers
+     * @return \Psr\Http\Message\ServerRequestInterface
      */
-    protected function attachRequestToSingleton($request, $body) {
-        $this->mockPhpStream();
-        file_put_contents('php://input', json_encode($body));
-        $this->app->bindSingleton(Request::createFromGlobals($request));
-        $this->unmockPhpStream();
-    }
+    protected function makeRequest($method, $uri, $body = [], $headers = []) {
+        $request = (new ServerRequestFactory())->createServerRequest($method, $uri);
 
-    /**
-     * Mock php streams.
-     */
-    protected function mockPhpStream() {
-        stream_wrapper_unregister("php");
-        stream_wrapper_register("php", PhpStream::class);
-    }
+        foreach ($headers + ['Content-Type' => 'application/json'] as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
 
-    /**
-     * Re-register original PHP streams.
-     */
-    protected function unmockPhpStream() {
-        stream_wrapper_restore("php");
+        $request->getBody()->write(json_encode($body));
+
+        return JsonBody::parse($request);
     }
 
     /**

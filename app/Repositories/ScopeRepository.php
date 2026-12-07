@@ -22,9 +22,9 @@ class ScopeRepository implements ScopeRepositoryInterface
      * Get scope requested.
      *
      * @param string $scopeIdentifier
-     * @return ScopeEntity|bool
+     * @return ScopeEntity|null
      */
-    public function getScopeEntityByIdentifier($scopeIdentifier)
+    public function getScopeEntityByIdentifier($scopeIdentifier): ?ScopeEntity
     {
         $sql = 'SELECT * FROM scopes WHERE name=:scope';
         $statement = $this->repoConnection->prepare($sql);
@@ -34,7 +34,7 @@ class ScopeRepository implements ScopeRepositoryInterface
         $scopeRecord = $statement->fetch();
 
         if (!$scopeRecord) {
-            return false;
+            return null;
         }
 
         $scope = new ScopeEntity();
@@ -50,15 +50,17 @@ class ScopeRepository implements ScopeRepositoryInterface
      * @param array $scopes
      * @param string $grantType
      * @param ClientEntityInterface $clientEntity
-     * @param null $userIdentifier
+     * @param string|null $userIdentifier
+     * @param string|null $authCodeId
      * @return array
      */
     public function finalizeScopes(
         array $scopes,
         $grantType,
         ClientEntityInterface $clientEntity,
-        $userIdentifier = null
-    ) {
+        $userIdentifier = null,
+        $authCodeId = null
+    ): array {
         if (empty($scopes)) {
             $scope = new ScopeEntity();
             $scope->setIdentifier('general');

@@ -9,9 +9,9 @@ class UserEntity implements UserEntityInterface
     /**
      * UserEntity constructor.
      *
-     * @param int $identifier
+     * @param string $identifier
      */
-    public function __construct($identifier)
+    public function __construct(string $identifier)
     {
         $this->identifier = $identifier;
     }
@@ -19,9 +19,9 @@ class UserEntity implements UserEntityInterface
     /**
      * Return the user's identifier.
      *
-     * @return mixed
+     * @return string
      */
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return $this->identifier;
     }

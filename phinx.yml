@@ -8,13 +8,16 @@ environments:
     production:
         adapter: sqlite
         name: './storage/database.sqlite'
+        suffix: ''
 
     development:
         adapter: sqlite
         name: './storage/database.sqlite'
+        suffix: ''
 
     testing:
         adapter: sqlite
         name: './storage/testing.sqlite'
+        suffix: ''
 
 version_order: creation

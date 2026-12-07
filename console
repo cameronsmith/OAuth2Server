@@ -1,5 +1,7 @@
 <?php
 
+error_reporting(E_ALL & ~E_DEPRECATED);
+
 require __DIR__.'/vendor/autoload.php';
 require __DIR__.'/bootstrap/app.php';
 
@@ -10,8 +12,8 @@ use App\Commands\SeedCommand;
 
 $application = new Application();
 
-$application->add(new SetupServerCommand);
-$application->add(new ServeCommand);
-$application->add(new SeedCommand);
+$application->addCommand(new SetupServerCommand);
+$application->addCommand(new ServeCommand);
+$application->addCommand(new SeedCommand);
 
 $application->run();

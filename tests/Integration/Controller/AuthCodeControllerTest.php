@@ -12,7 +12,7 @@ class AuthCodeControllerTest extends BaseTest
     protected $authCodePost;
     protected $authCodeGet;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -43,7 +43,7 @@ class AuthCodeControllerTest extends BaseTest
         $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet);
         $positionOfCodeVariable = stripos($response, 'code=');
         $this->assertTrue($positionOfCodeVariable !== false);
-        $authorizationCode = trim(substr($response, ($positionOfCodeVariable + 5)));
+        $authorizationCode = $this->getCodeFromUrl($response);
 
         $post = $this->authCodePost;
         $post['code'] = $authorizationCode;
@@ -79,7 +79,7 @@ class AuthCodeControllerTest extends BaseTest
         $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet);
         $positionOfCodeVariable = stripos($response, 'code=');
         $this->assertTrue($positionOfCodeVariable !== false);
-        $authorizationCode = trim(substr($response, ($positionOfCodeVariable + 5)));
+        $authorizationCode = $this->getCodeFromUrl($response);
 
         $post = $this->authCodePost;
         $post['code'] = $authorizationCode;
@@ -101,7 +101,7 @@ class AuthCodeControllerTest extends BaseTest
         $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet);
         $positionOfCodeVariable = stripos($response, 'code=');
         $this->assertTrue($positionOfCodeVariable !== false);
-        $authorizationCode = trim(substr($response, ($positionOfCodeVariable + 5)));
+        $authorizationCode = $this->getCodeFromUrl($response);
 
         $post = $this->authCodePost;
         $post['code'] = $authorizationCode;
@@ -134,9 +134,16 @@ class AuthCodeControllerTest extends BaseTest
         $response = $this->authorizeAs(AuthCodeController::class, $this->authCodeGet, 2);
 
         $post = $this->authCodePost;
-        $post['code'] = trim(substr($response, (stripos($response, 'code=') + 5)));
+        $post['code'] = $this->getCodeFromUrl($response);
         $this->post(self::AUTH_CODE_ENDPOINT, $post);
 
         $this->assertEquals(2, $this->repoConnection->query('SELECT user_id FROM access_tokens')->fetchColumn());
+    }
+
+    protected function getCodeFromUrl($url)
+    {
+        parse_str(parse_url($url, PHP_URL_QUERY), $query);
+
+        return $query['code'];
     }
 }

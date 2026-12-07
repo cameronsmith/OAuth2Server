@@ -14,7 +14,7 @@ class RefreshControllerTest extends BaseTest
     protected $authPost = [];
     protected $refreshPost = [];
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 

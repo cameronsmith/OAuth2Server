@@ -11,7 +11,7 @@ class ImplicitControllerTest extends BaseTest
 
     protected $implicitCodeGet;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
