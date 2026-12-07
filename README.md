@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/uk-casmith/OAuth2Server.svg?branch=add-travis-config)](https://travis-ci.org/uk-casmith/OAuth2Server)
+[![Tests](https://github.com/cameronsmith/OAuth2Server/actions/workflows/tests.yml/badge.svg)](https://github.com/cameronsmith/OAuth2Server/actions/workflows/tests.yml)
 
 # OAuth2 Server
 
